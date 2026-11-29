@@ -38,12 +38,12 @@ Canvas is rendered at `state.scale = 1.5` × the PDF's native size. Overlay `x/y
 
 Four bugs reported from prior use:
 
-1. **Re-uploading the same file silently no-op'd.** Selecting the identical filename twice didn't refire the `change` event because the input's `.value` was unchanged. *Fix:* reset `input.value = ''` after change. → commit `48dfd3f`.
-2. **Rect drawing got "stuck" if mouse released off-canvas.** `mouseup` was bound to `textLayer`, so a release outside the canvas never fired the finalize logic. The `#rectPreview` ghost stayed; the next mousedown saw stale state. *Fix:* move `mouseup` to `document` (textLayer lost the event, document never does). → commit `48dfd3f`.
-3. **Ctrl+Z inside form fields popped overlays.** Guard gated on `tagName !== 'DIV'`, ignoring `<input>/<textarea>/<select>`. *Fix:* explicit `isEditingField()` helper checking `isContentEditable` and form tags. → commit `48dfd3f`.
-4. **Save-time opacity drifted from editor.** Fallbacks at save time defaulted to `0`, while creation-time defaulted to `20` (fill) / `100` (border). *Fix:* align fallbacks on both sides. → commit `48dfd3f`.
+1. **Re-uploading the same file silently no-op'd.** Selecting the identical filename twice didn't refire the `change` event because the input's `.value` was unchanged. *Fix:* reset `input.value = ''` after change. → commit `086dbee`.
+2. **Rect drawing got "stuck" if mouse released off-canvas.** `mouseup` was bound to `textLayer`, so a release outside the canvas never fired the finalize logic. The `#rectPreview` ghost stayed; the next mousedown saw stale state. *Fix:* move `mouseup` to `document` (textLayer lost the event, document never does). → commit `086dbee`.
+3. **Ctrl+Z inside form fields popped overlays.** Guard gated on `tagName !== 'DIV'`, ignoring `<input>/<textarea>/<select>`. *Fix:* explicit `isEditingField()` helper checking `isContentEditable` and form tags. → commit `086dbee`.
+4. **Save-time opacity drifted from editor.** Fallbacks at save time defaulted to `0`, while creation-time defaulted to `20` (fill) / `100` (border). *Fix:* align fallbacks on both sides. → commit `086dbee`.
 
-A second pass (commit `75765aa`) refined four more issues:
+A second pass (commit `22bd839`) refined four more issues:
 - **Rect cross-contamination**: `.selected` and `:hover` shared the exact same outline, so users unknowingly edited old rects while tuning toolbar values for new ones. *Fix:* loud solid orange outline for `.selected`; added Escape key, click-outside, and drag-commit deselect paths.
 - **Border-only opacity at save**: an else-branch was emitting a phantom `fill: white, opacity: 0` that some viewers rendered as a faint box. *Fix:* skip the fill op entirely when `fillOpacity === 0`.
 - **Text drag hit area**: the outer `.text-overlay` wrapper had only a 1px dashed border — essentially no click target. *Fix:* 4px padding on the wrapper, inner content keeps the `text` cursor, outer reads as a drag handle.
@@ -65,9 +65,9 @@ A second pass (commit `75765aa`) refined four more issues:
 **Implementation notes**
 - SVG with `viewBox="0 0 100 100"` + `vector-effect: non-scaling-stroke` so the path stays valid at any box size while the stroke weight stays constant.
 - Save path emits `pdf-lib`'s `drawLine()` calls directly (not `drawSvgPath()`) to sidestep Y-axis flip quirks. A `null` entry in the path array means "pen up" — used by the cross, which is two disjoint segments.
-- Shipped as commit `646279a`.
+- Shipped as commit `a2e34c7`.
 
-**Related fix — z-order.** Rects were always drawn before text, so a 100%-opaque rect drawn *after* text still had text bleeding through (both in editor and in the exported PDF). *Fix:* add a monotonic `z` counter to every overlay at creation; merge all overlays and sort by z at both render time and save time. Array.sort is stable, so missing/duplicate z values fall back to insertion order. → commits `c611e31` / `9da0b56`.
+**Related fix — z-order.** Rects were always drawn before text, so a 100%-opaque rect drawn *after* text still had text bleeding through (both in editor and in the exported PDF). *Fix:* add a monotonic `z` counter to every overlay at creation; merge all overlays and sort by z at both render time and save time. Array.sort is stable, so missing/duplicate z values fall back to insertion order. → commits `d27f7f1` / `67cc998`.
 
 ### Session 3 — Handle visibility + rect resize (2026-04-18 Sat)
 
@@ -421,7 +421,7 @@ One in-flight reversal worth recording: the first version of CLAUDE.md's opening
 
 ### Implementation
 
-Commit `81342ae` — three files, +178/−1.
+Commit `08ef380` — three files, +178/−1.
 
 - `DEVELOPMENT_LOG_INSTRUCTIONS.md` rewritten end-to-end. Audience swapped from user-as-bootstrapper to coding-agent-as-maintainer. New §4 "The plan" lives between decision process and implementation summary, with the no-plan caveat as prose. The worked-example excerpt was extended to include a "Plan" subsection so the format is anchored, not just described.
 - `CLAUDE.md` first line widened from "Claude Code (claude.ai/code)" to enumerate Claude Code, Codex, Cursor, Gemini CLI, Aider — plus a sentence pointing at `AGENTS.md`. New "## Development log" section sits directly after "Ground rules," ahead of "Running locally," because it's process content, not architecture.
@@ -431,7 +431,7 @@ Commit `81342ae` — three files, +178/−1.
 
 No runtime to test. Confirmed by reading `CLAUDE.md` after the edits to check that the first line, the new section, and the section ordering all landed. Confirmed `AGENTS.md` is a regular file, not a symlink, per the user's preference.
 
-This entry itself was written in a follow-up commit after `81342ae`, not alongside it — a minor departure from the "commit the log alongside the feature commit" rule. The cause was ordering: the user wanted to commit the workflow change first, then decide whether the meta-work warranted a session entry. Worth noting precisely because the rules now in force say not to do that.
+This entry itself was written in a follow-up commit after `08ef380`, not alongside it — a minor departure from the "commit the log alongside the feature commit" rule. The cause was ordering: the user wanted to commit the workflow change first, then decide whether the meta-work warranted a session entry. Worth noting precisely because the rules now in force say not to do that.
 
 ### Files touched
 
@@ -580,7 +580,31 @@ New "Pre-commit checks (must follow)" section in `CLAUDE.md`, directly after "Gr
 
 The repo was already public, and the per-commit checks only cover new diffs, so a one-time scan covered everything already published: all tracked files, the full history of every branch (including deleted files), commits that exist only on old pull-request refs, author and committer identities, commit messages, and the sample PDF's metadata.
 
-No secrets, keys, tokens, passwords, personal emails or local file paths turned up in any file. Two items stay in history by decision. One early commit carries a machine-local author identity instead of the GitHub noreply address, and one commit message uses the old showcase wording. Removing either would mean rewriting 20+ public commits with a force-push, and GitHub's pull-request refs would still keep the originals. The current git identity already uses the noreply address, so this won't recur.
+No secrets, keys, tokens, passwords, personal emails or local file paths turned up in any file. Four things did turn up in history. One early commit carried a machine-local author identity instead of the GitHub noreply address. One commit message used the old showcase wording. Older versions of the docs still held that wording too. And 11 commit messages (all from Claude Code web sessions) ended with a link to the private Claude Code session that produced them.
+
+### History rewrite
+
+The agent first recommended leaving history alone, since a rewrite means replacing public history and GitHub's pull-request refs keep the original commits anyway. The user chose to clean it. Before the rewrite, the agent made a full `git bundle` backup. One `git filter-repo` pass then did three things:
+
+- `--mailmap` points the machine-local identity at the GitHub noreply address.
+- A `--message-callback` rewrites the one commit-message sentence.
+- `--replace-text` swaps the six old phrases in past file versions for the current wording.
+
+**Signatures vs. session links: a tradeoff the user decided.** `git filter-repo` drops commit signatures by default. The first full run therefore changed all 41 hashes, and the 23 signed commits would lose GitHub's "Verified" badge, including 16 early commits that needed no changes. The agent caught this when the commit map showed 41 changed hashes instead of the expected 25. It reset `main` from the backup bundle (nothing had been pushed) and reran the pass on just `<first-affected-commit>^..main`, which kept those 16 commits intact.
+
+The user then found the session links, and 10 of the 11 were in those 16 early commits, including the root commit. Removing them means rewriting every commit and giving up all 23 badges. The agent laid out both options. The user chose removal:
+
+> "I like to remove them since it is a public repo and want to reduce the attack surface."
+
+A second full-history pass added a `--message-callback` that deletes the session-link lines and collapses the leftover blank lines. The badge only says GitHub or Claude Code created the commit; nothing about the code or the deployed site depends on it.
+
+Verification: the HEAD tree hash is unchanged (`adb66f4`), so the latest files are byte-for-byte identical. A rescan of every commit and message finds none of the old identity, wording or session links, and no URLs remain in any commit message. A line-by-line diff of every commit message against the backup shows only the intended edits, plus one hash inside a message that filter-repo updated automatically. All 41 commits have new hashes. The six hashes this log cites were updated using filter-repo's `commit-map`, and each was checked to resolve to a commit with the matching subject.
+
+### Publishing: new repo instead of force-push
+
+A force-push would only clean `main`. GitHub keeps each pull request's commits in `refs/pull/*`, which repo owners can't delete. All three merged PRs pointed at original commits with session links, and PRs #2 and #3 also had the machine-local commit in their ancestry. PR descriptions can be edited, but commit messages can't. The only way to purge those refs is a GitHub Support request.
+
+The user suggested another route: publish the cleaned history to a brand-new repo and retire the old one. A check of the public API showed 0 forks, 0 stars, 0 watchers and 0 issues, so only the three merged PRs would be lost. The agent recommended it. Plan: rename the old repo and make it private as a safety net (delete it later), create a new empty repo under the original name, push the cleaned `main` normally, and point GitHub Pages at GitHub Actions so the site keeps its URL. Outside archives or search caches that already copied the old repo are out of reach either way.
 
 `.claude/settings.local.json` holds Claude Code's per-user permission approvals, which can include absolute local paths. It was never committed, but only a personal global ignore kept it out, so it's now in the repo's `.gitignore` for every contributor.
 
@@ -591,7 +615,9 @@ Docs and config only, so only the confidentiality scan ran on the diff. It was c
 ### Open items
 
 - The repo has no `LICENSE` file yet, so it isn't legally open source.
-- `test/fixtures/sample.pdf`: its text couldn't be extracted. Confirm where it came from and that it's fine to publish, or replace it with a generated test PDF.
+- Once the new repo is live and the site deploys, delete the old (renamed, private) repo.
+
+(`test/fixtures/sample.pdf` couldn't be text-extracted during the scan. The user confirmed it's fine to publish.)
 
 ### Files touched
 
