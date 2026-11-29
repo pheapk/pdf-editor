@@ -25,6 +25,7 @@ __pycache__/
 
 # Tool-local state
 .playwright-mcp/
+.claude/settings.local.json
 
 # OS junk
 .DS_Store

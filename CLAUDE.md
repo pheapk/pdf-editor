@@ -12,6 +12,28 @@ This file provides guidance to any coding agent (Claude Code, OpenAI Codex, Curs
 - **No destructive git operations** without explicit confirmation: `reset --hard`, `push --force`, `branch -D`, amending pushed commits, rebase, stash drops.
 - When in doubt, **ask first**. A one-line confirmation is cheap; lost work is not.
 
+## Pre-commit checks (must follow)
+
+Before every commit, run the checks below and show the user one clean summary: one line per check — ✅ clean, or the findings and what was fixed.
+
+**Scope: only the uncommitted changes** about to be committed (the diff, including new files) — not the whole repo.
+
+1. **Confidentiality scan** — no real names, emails, passwords, API keys, tokens, secrets, local file paths (e.g. `/Users/...`), machine names, or private URLs anywhere in the diff — code, comments, docs, log entries, and fixtures.
+2. **Code review** — correctness bugs in the changed code (Claude Code: `/code-review`).
+3. **Security review** — e.g. XSS via `innerHTML`, unsafe PDF/file handling, untrusted input (Claude Code: `/security-review`).
+
+**Text-only changes** (docs, comments, log): check 1 alone is usually enough. Say so in the summary.
+
+**After a fix:** if a finding is fixed, re-run all three checks on the fix and the code it touches, not the whole repo.
+
+**Avoid endless fix loops:**
+- Not every finding needs a fix. Fix clear bugs. For anything minor, debatable, or risky to change, list it and ask the user.
+- At most **3 fix-and-recheck rounds**. If findings remain after that, or a fix causes a new issue, stop, summarize, and ask the user what to do.
+
+**Approval before commit and push:** after the checks, show the user the full proposed commit message and wait for approval. Never commit or push without asking first. Approval to commit does not cover pushing; ask separately unless the user approved both together.
+
+**After every commit or push:** update the agent's persistent memory (if the tool has one) with what shipped and what's still open, and tell the user it was updated.
+
 ## Development log
 
 This project maintains a running `DEVELOPMENT_LOG.md` at the repo root as a design history of how it was built with AI-assisted development, so contributors can see why the code is the way it is. Any coding agent working on this codebase MUST keep the log current for the work it performs.

@@ -551,4 +551,55 @@ Changed the startup toolbar values in `index.html`: Rect fill now starts at blac
 
 ---
 
+## Session 13 — 2026-11-29 Sun: Open-source framing and pre-commit checks
+
+User asked to reposition the project:
+
+> "I want to turn this into an open source project."
+
+The docs described the development log as a personal showcase, which no longer fits. The user also asked for a standing pre-commit routine:
+
+> "privacy/confidentiality to make sure no real name, email, password, key, token, secret, local file path, etc. is anywhere in the repo … run code review … run security review before each commit and display a clean summary"
+
+### Decisions
+
+- **Log framing.** The log is now described as the project's *design history* for contributors. The earlier showcase wording is gone from `CLAUDE.md`, `DEVELOPMENT_LOG.md` and `DEVELOPMENT_LOG_INSTRUCTIONS.md`.
+- **Check scope.** The user confirmed the three checks run only on the uncommitted diff (including new files), not the whole repo. Text-only changes usually need only the confidentiality scan.
+- **Bounded fix loop.** The user had seen agents cycle through fix → new bug → fix. The rule now caps this at **3 fix-and-recheck rounds**, re-checks only the fix and the code it touches, and says to ask the user instead of fixing minor or debatable findings.
+- **Approval gates.** The user added a follow-up rule: show the full commit message for approval and never commit or push without asking. Approving a commit does not cover the push.
+- **Memory.** After every commit or push, the agent updates its persistent memory (if it has one) and tells the user.
+- **Quote cleanup.** Quotes of the user's prompts in the log get spelling and grammar fixes only, and the wording stays the same. Real rewording for clarity is suggested to the user and needs approval (`DEVELOPMENT_LOG_INSTRUCTIONS.md` §1).
+
+The rules are tool-agnostic because `CLAUDE.md` is shared with other agents. Claude Code's `/code-review` and `/security-review` are named only as examples.
+
+### Implementation
+
+New "Pre-commit checks (must follow)" section in `CLAUDE.md`, directly after "Ground rules". The showcase wording was replaced in four places: `CLAUDE.md` (Development log intro), `DEVELOPMENT_LOG.md` (header and Session 10), and `DEVELOPMENT_LOG_INSTRUCTIONS.md` (intro, decision-process note, Tone). `DEVELOPMENT_LOG_INSTRUCTIONS.md` §1 also gained the quote-cleanup rule.
+
+### One-time full-repo confidentiality scan
+
+The repo was already public, and the per-commit checks only cover new diffs, so a one-time scan covered everything already published: all tracked files, the full history of every branch (including deleted files), commits that exist only on old pull-request refs, author and committer identities, commit messages, and the sample PDF's metadata.
+
+No secrets, keys, tokens, passwords, personal emails or local file paths turned up in any file. Two items stay in history by decision. One early commit carries a machine-local author identity instead of the GitHub noreply address, and one commit message uses the old showcase wording. Removing either would mean rewriting 20+ public commits with a force-push, and GitHub's pull-request refs would still keep the originals. The current git identity already uses the noreply address, so this won't recur.
+
+`.claude/settings.local.json` holds Claude Code's per-user permission approvals, which can include absolute local paths. It was never committed, but only a personal global ignore kept it out, so it's now in the repo's `.gitignore` for every contributor.
+
+### Verification
+
+Docs and config only, so only the confidentiality scan ran on the diff. It was clean: the only match was the rule text itself listing what to scan for. A repo-wide search for the removed wording finds nothing. The first search missed a hyphenated spelling in two places, and a second pass caught them. `git check-ignore --no-index` confirms the new `.gitignore` rule matches.
+
+### Open items
+
+- The repo has no `LICENSE` file yet, so it isn't legally open source.
+- `test/fixtures/sample.pdf`: its text couldn't be extracted. Confirm where it came from and that it's fine to publish, or replace it with a generated test PDF.
+
+### Files touched
+
+- `.gitignore`
+- `CLAUDE.md`
+- `DEVELOPMENT_LOG.md`
+- `DEVELOPMENT_LOG_INSTRUCTIONS.md`
+
+---
+
 *This log is updated as work progresses. Each commit referenced above corresponds to a concrete slice of the story; `git log --oneline` is the authoritative timeline.*

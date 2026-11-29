@@ -49,6 +49,8 @@ Quoting beats paraphrasing because:
 - It lets a reader see the actual ambiguity that had to be resolved
 - It's a record of what was *literally* asked for vs. what got built
 
+**Fix spelling and grammar in quotes; keep the wording.** Before adding a quote, correct typos, spelling, and grammar (e.g. "copture" → "capture", "any where" → "anywhere", missing commas). Don't reword, reorder, or trim beyond that, so the user's voice and vocabulary stay intact. If a quote would read better or be clearer with real rewording, suggest the change and ask the user before applying it.
+
 ### 2. Diagnosis (when fixing a bug)
 
 What was wrong, what the symptom looked like, and the root cause. Don't skip the symptom — the gap between "what the user saw" and "what was actually broken" is often the most interesting part.
