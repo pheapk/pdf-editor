@@ -55,7 +55,7 @@ Then open http://localhost:8000. There are no tests, no linter, and no package m
 
 ## Deployment
 
-`.github/workflows/deploy.yml` publishes the repo root to GitHub Pages on push to `main` or `claude/pdf-editor-web-app-4SINW`. Any file at the repo root is shipped as-is, so do not commit scratch files here.
+GitHub Pages serves the repo root straight from `main` (Settings → Pages → Deploy from a branch → `main` / `/ (root)`). There's no workflow and no build step, so every push to `main` goes live. Any file at the repo root is shipped as-is, so do not commit scratch files here.
 
 ## Architecture
 

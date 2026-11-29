@@ -612,10 +612,16 @@ The user suggested another route: publish the cleaned history to a brand-new rep
 
 Docs and config only, so only the confidentiality scan ran on the diff. It was clean: the only match was the rule text itself listing what to scan for. A repo-wide search for the removed wording finds nothing. The first search missed a hyphenated spelling in two places, and a second pass caught them. `git check-ignore --no-index` confirms the new `.gitignore` rule matches.
 
+### Going live and fixing stale deploy docs
+
+The user pushed `main` to the new repo. Pages is off by default on a new repo, so the site returned 404 until the user set Settings → Pages → Deploy from a branch → `main` / `/ (root)`. A check afterwards found `index.html`, `app.js` and `styles.css` all returning 200.
+
+While planning that step, the agent first said to pick "GitHub Actions" as the Pages source because the docs described a deploy workflow. That turned out to be wrong. The workflow had been removed in April as dead code (commit `a3d0391`), because the site was already served from a branch with no build step. `CLAUDE.md` "Deployment" and the README "GitHub Pages" section still described the old workflow. Both now describe deploy-from-branch.
+
 ### Open items
 
-- The repo has no `LICENSE` file yet, so it isn't legally open source.
-- Once the new repo is live and the site deploys, delete the old (renamed, private) repo.
+- The repo has no `LICENSE` file yet, so it isn't legally open source. The user deferred it until any further cleanup is done.
+- Once the user is comfortable with the new repo, delete the old (renamed, private) repo.
 
 (`test/fixtures/sample.pdf` couldn't be text-extracted during the scan. The user confirmed it's fine to publish.)
 
@@ -625,6 +631,7 @@ Docs and config only, so only the confidentiality scan ran on the diff. It was c
 - `CLAUDE.md`
 - `DEVELOPMENT_LOG.md`
 - `DEVELOPMENT_LOG_INSTRUCTIONS.md`
+- `README.md`
 
 ---
 

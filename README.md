@@ -34,11 +34,13 @@ Then open http://localhost:8000.
 
 ## GitHub Pages
 
-This repo includes a GitHub Actions workflow that auto-deploys to GitHub Pages on push. To enable it:
+The site is served straight from the `main` branch. There's no build step and no workflow. To host your own copy (for example, from a fork):
 
 1. Go to **Settings > Pages**
-2. Set **Source** to **GitHub Actions**
-3. Push to the branch and the site will deploy automatically
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**
+3. Pick branch **`main`** and folder **`/ (root)`**, then click **Save**
+
+After that, every push to `main` updates the site automatically.
 
 ## Tech Stack
 
